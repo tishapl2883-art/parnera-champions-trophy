@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: parnera-champions-trophy
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: Parnera Champions Trophy
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parnera-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "480"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: parnera-db
+    plan: free
