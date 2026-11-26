@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
+export DB_URL="${DB_URL:-${DATABASE_URL:-}}"
 PORT="${PORT:-8080}"
 sed -ri "s/Listen 80/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -ri "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
@@ -10,6 +11,7 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     chown www-data:www-data database/database.sqlite
 fi
 
+php artisan package:discover --ansi || true
 php artisan storage:link --force || true
 php artisan migrate --force
 php artisan config:cache
