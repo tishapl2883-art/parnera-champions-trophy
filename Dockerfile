@@ -1,9 +1,11 @@
 FROM php:8.2-apache
 
-RUN apt-get update && apt-get install -y \
-    git unzip libpq-dev libzip-dev libpng-dev libjpeg-dev libwebp-dev libonig-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git unzip pkg-config libpq-dev libzip-dev zlib1g-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libonig-dev libsqlite3-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo pdo_mysql pdo_pgsql pdo_sqlite mbstring zip gd bcmath fileinfo \
+    && for ext in pdo_mysql pdo_pgsql pdo_sqlite mbstring zip gd bcmath fileinfo; do \
+         php -m | grep -iq "^${ext}$" || docker-php-ext-install -j"$(nproc)" "${ext}"; \
+       done \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -20,7 +22,7 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-availabl
     && printf '<Directory /var/www/html/public>\n\tAllowOverride All\n\tRequire all granted\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel \
     && printf 'upload_max_filesize=16M\npost_max_size=20M\n' > /usr/local/etc/php/conf.d/uploads.ini \
-    && mkdir -p storage/framework/{cache,sessions,views} storage/app/public bootstrap/cache database \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/app/public bootstrap/cache database \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod +x docker-entrypoint.sh
 
