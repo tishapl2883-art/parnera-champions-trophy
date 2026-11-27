@@ -9,8 +9,7 @@
     @csrf
     <label class="full">Full name *<input name="name" value="{{ old('name') }}" maxlength="100" required></label>
     <label>Mobile number *<input name="mobile" value="{{ old('mobile') }}" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
-    <label>Date of birth *<input type="date" name="dob" value="{{ old('dob') }}" required></label>
-    <label class="full">Village / Faliya *<input name="village" value="{{ old('village') }}" maxlength="100" required></label>
+    <label>Village / Faliya *<input name="village" value="{{ old('village') }}" maxlength="100" required></label>
     @foreach (['role' => ['Playing role', \App\Models\Player::ROLES], 'batting_style' => ['Batting style', \App\Models\Player::BATTING], 'bowling_style' => ['Bowling style', \App\Models\Player::BOWLING], 'tshirt_size' => ['T-shirt size', \App\Models\Player::SIZES]] as $field => [$label, $options])
         <label>{{ $label }} *
             <select name="{{ $field }}" required>

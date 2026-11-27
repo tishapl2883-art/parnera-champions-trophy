@@ -25,7 +25,7 @@
         </ul>
         @break
     @case('privacy')
-        <p>We collect your name, mobile number, date of birth, village, photo and payment details only to run this tournament. Your name, photo, village and playing details are shown on this website. Your mobile number, date of birth and payment details are not shown publicly. Contact the organiser to correct or remove your data.</p>
+        <p>We collect your name, mobile number, village, photo and payment details only to run this tournament. Your name, photo, village and playing details are shown on this website. Your mobile number and payment details are not shown publicly. Contact the organiser to correct or remove your data.</p>
         @break
     @case('refunds')
         <p>For questions about cancellation or refund of the registration fee, contact the organiser.</p>

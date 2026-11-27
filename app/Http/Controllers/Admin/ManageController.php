@@ -175,7 +175,7 @@ class ManageController extends Controller
             foreach (Player::with('team')->orderBy('id')->cursor() as $p) {
                 $row = array_map(fn ($c) => match ($c) {
                     'team' => $p->team?->name,
-                    'dob' => $p->dob->format('d-m-Y'),
+                    'dob' => $p->dob?->format('d-m-Y'),
                     default => $p->{$c},
                 }, $columns);
                 // Stop spreadsheet formula injection from user-entered text.

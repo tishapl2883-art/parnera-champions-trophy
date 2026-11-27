@@ -39,7 +39,6 @@ class PublicController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'mobile' => ['required', 'regex:/^[6-9][0-9]{9}$/', 'unique:players,mobile'],
-            'dob' => 'required|date|before:today|after:1940-01-01',
             'village' => 'required|string|max:100',
             'role' => ['required', Rule::in(Player::ROLES)],
             'batting_style' => ['required', Rule::in(Player::BATTING)],

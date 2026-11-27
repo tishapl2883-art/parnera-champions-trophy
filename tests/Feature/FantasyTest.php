@@ -9,6 +9,8 @@ use App\Models\Inning;
 use App\Models\Player;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FantasyTest extends TestCase
@@ -123,5 +125,29 @@ class FantasyTest extends TestCase
         ])->assertSessionHasErrors();
 
         $this->assertEquals(0, FantasyEntry::count());
+    }
+
+    public function test_player_registration_works_without_dob(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        $this->get(route('register'))->assertOk()->assertDontSee('name="dob"', false);
+
+        $this->post(route('register'), [
+            'name' => 'Rajan Patel',
+            'mobile' => '9876543212',
+            'village' => 'Parnera',
+            'role' => 'All Rounder',
+            'batting_style' => 'Right Hand',
+            'bowling_style' => 'Right Arm Medium',
+            'tshirt_size' => 'L',
+            'photo' => UploadedFile::fake()->create('photo.jpg', 50, 'image/jpeg'),
+            'payment_ref' => 'UPI1234567890',
+            'payment_proof' => UploadedFile::fake()->create('pay.jpg', 50, 'image/jpeg'),
+            'terms' => '1',
+        ])->assertRedirect(route('register'))->assertSessionHas('success');
+
+        $this->assertDatabaseHas('players', ['name' => 'Rajan Patel', 'dob' => null]);
     }
 }
