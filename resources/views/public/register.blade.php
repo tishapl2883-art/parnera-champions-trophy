@@ -32,37 +32,18 @@
                     </a>
                 </div>
                 <span style="font-size:13px">
-                    Scan this QR with <strong>PhonePe / GPay</strong> camera, or tap <strong>Copy UPI ID</strong> and pay &#8377;{{ $site['registration_fee'] }} inside your UPI app.
+                    Scan this QR in <strong>PhonePe / GPay</strong>, or tap <strong>Save QR</strong> &rarr; open PhonePe/GPay &rarr; <strong>Scan from Gallery</strong> to pay &#8377;{{ $site['registration_fee'] }}.
                 </span>
             @endif
-            <div class="actions" style="justify-content:center;margin:10px 0 6px">
-                @if (! empty($qrSrc))
+            @if (! empty($qrSrc))
+                <div class="actions" style="justify-content:center;margin:10px 0 6px">
                     <a class="btn small gold" href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg">Save QR</a>
-                @endif
-                @if ($site['upi_id'])
-                    <button type="button" class="btn small" id="copy-upi" data-upi="{{ $site['upi_id'] }}" style="background:#5f259f;color:#fff">Copy UPI ID</button>
-                @endif
-            </div>
+                </div>
+            @endif
             @if ($site['upi_id'])
                 <span style="font-size:12px">UPI ID: <b>{{ $site['upi_id'] }}</b> (JAYMAL BAKULBHAI PATEL)</span>
             @endif
         </div>
-        @if ($site['upi_id'])
-            <script>
-            (() => {
-                const copyBtn = document.getElementById('copy-upi');
-                copyBtn?.addEventListener('click', async () => {
-                    try {
-                        await navigator.clipboard.writeText(copyBtn.dataset.upi);
-                        copyBtn.textContent = 'UPI ID Copied!';
-                        setTimeout(() => { copyBtn.textContent = 'Copy UPI ID'; }, 1800);
-                    } catch (e) {
-                        prompt('Copy this UPI ID:', copyBtn.dataset.upi);
-                    }
-                });
-            })();
-            </script>
-        @endif
         <label>UPI transaction ID *<input name="payment_ref" value="{{ old('payment_ref') }}" maxlength="60" required></label>
         <label>Payment screenshot *<input type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required></label>
     @endif
