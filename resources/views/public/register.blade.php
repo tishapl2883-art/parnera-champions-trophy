@@ -22,16 +22,6 @@
     <label>Jersey number<input type="number" name="jersey_number" value="{{ old('jersey_number') }}" min="0" max="999"></label>
     <label class="full">Player photo * (JPG, PNG or WEBP, up to 4 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
     @if ((int) $site['registration_fee'] > 0)
-        @php
-            $upiParams = $site['upi_id'] ? http_build_query([
-                'pa' => $site['upi_id'],
-                'pn' => 'JAYMAL BAKULBHAI PATEL',
-                'am' => (int) $site['registration_fee'],
-                'cu' => 'INR',
-                'tn' => $site['title'].' Registration',
-            ], '', '&', PHP_QUERY_RFC3986) : '';
-            $upiUrl = $upiParams ? 'upi://pay?'.$upiParams : '';
-        @endphp
         <div class="full pay" style="text-align:center">
             <strong style="font-size:17px">Registration fee: &#8377;{{ $site['registration_fee'] }}</strong>
             @if (! empty($site['payment_qr']))
@@ -42,21 +32,22 @@
                     </a>
                 </div>
                 <span style="font-size:13px">
-                    Scan this QR in <strong>PhonePe / GPay</strong>, or tap <strong>Save QR</strong> &rarr; open PhonePe/GPay &rarr; <strong>Scan from Gallery</strong>, or pay using the UPI ID below.
+                    Scan this QR with <strong>PhonePe / GPay</strong> camera, or tap <strong>Copy UPI ID</strong> and pay &#8377;{{ $site['registration_fee'] }} inside your UPI app.
                 </span>
             @endif
-            @if ($upiParams)
-                <div class="actions" style="justify-content:center;margin:10px 0 6px">
-                    @if (! empty($qrSrc))
-                        <a class="btn small gold" href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg">Save QR</a>
-                    @endif
+            <div class="actions" style="justify-content:center;margin:10px 0 6px">
+                @if (! empty($qrSrc))
+                    <a class="btn small gold" href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg">Save QR</a>
+                @endif
+                @if ($site['upi_id'])
                     <button type="button" class="btn small" id="copy-upi" data-upi="{{ $site['upi_id'] }}" style="background:#5f259f;color:#fff">Copy UPI ID</button>
-                    <a class="btn small" href="{{ $upiUrl }}">Try UPI App</a>
-                </div>
+                @endif
+            </div>
+            @if ($site['upi_id'])
                 <span style="font-size:12px">UPI ID: <b>{{ $site['upi_id'] }}</b> (JAYMAL BAKULBHAI PATEL)</span>
             @endif
         </div>
-        @if ($upiParams)
+        @if ($site['upi_id'])
             <script>
             (() => {
                 const copyBtn = document.getElementById('copy-upi');
