@@ -28,13 +28,8 @@
                 'pn' => 'JAYMAL BAKULBHAI PATEL',
                 'am' => (int) $site['registration_fee'],
                 'cu' => 'INR',
-                'mc' => '0000',
-                'mode' => '02',
-                'purpose' => '00',
                 'tn' => $site['title'].' Registration',
             ], '', '&', PHP_QUERY_RFC3986) : '';
-            $phonepeUrl = $upiParams ? 'phonepe://pay?'.$upiParams : '';
-            $androidPhonepeIntent = $upiParams ? 'intent://pay?'.$upiParams.'#Intent;scheme=upi;package=com.phonepe.app;end' : '';
             $upiUrl = $upiParams ? 'upi://pay?'.$upiParams : '';
         @endphp
         <div class="full pay" style="text-align:center">
@@ -42,41 +37,33 @@
             @if (! empty($site['payment_qr']))
                 @php $qrSrc = str_starts_with($site['payment_qr'], 'images/') ? asset($site['payment_qr']) : asset('storage/'.$site['payment_qr']); @endphp
                 <div style="margin:10px auto">
-                    @if ($phonepeUrl)
-                        <a href="{{ $phonepeUrl }}" data-phonepe-intent="{{ $androidPhonepeIntent }}" title="Tap QR to pay &#8377;{{ $site['registration_fee'] }} in PhonePe" style="display:inline-block">
-                            <img src="{{ $qrSrc }}" alt="Tap to pay via PhonePe QR" style="width:240px;max-width:100%;border-radius:12px;border:2px solid var(--gold);background:#fff;cursor:pointer">
-                        </a>
-                    @else
-                        <img src="{{ $qrSrc }}" alt="Payment QR Code" style="width:240px;max-width:100%;border-radius:12px;border:2px solid var(--gold);background:#fff">
-                    @endif
+                    <a href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg" title="Tap to save QR code" style="display:inline-block">
+                        <img src="{{ $qrSrc }}" alt="PhonePe Payment QR Code" style="width:240px;max-width:100%;border-radius:12px;border:2px solid var(--gold);background:#fff;cursor:pointer">
+                    </a>
                 </div>
-                <span style="font-size:13px">Tap the QR code or button below to open <strong>PhonePe</strong> for &#8377;{{ $site['registration_fee'] }}.</span>
+                <span style="font-size:13px">
+                    Scan this QR in <strong>PhonePe / GPay</strong>, or tap <strong>Save QR</strong> &rarr; open PhonePe/GPay &rarr; <strong>Scan from Gallery</strong>, or pay using the UPI ID below.
+                </span>
             @endif
             @if ($upiParams)
                 <div class="actions" style="justify-content:center;margin:10px 0 6px">
-                    <a class="btn small" href="{{ $phonepeUrl }}" data-phonepe-intent="{{ $androidPhonepeIntent }}" style="background:#5f259f;color:#fff">Pay &#8377;{{ $site['registration_fee'] }} in PhonePe</a>
-                    <a class="btn small gold" href="{{ $upiUrl }}">Other UPI App</a>
                     @if (! empty($qrSrc))
-                        <a class="btn small" href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg">Save QR</a>
+                        <a class="btn small gold" href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg">Save QR</a>
                     @endif
-                    <button type="button" class="btn small" id="copy-upi" data-upi="{{ $site['upi_id'] }}">Copy UPI ID</button>
+                    <button type="button" class="btn small" id="copy-upi" data-upi="{{ $site['upi_id'] }}" style="background:#5f259f;color:#fff">Copy UPI ID</button>
+                    <a class="btn small" href="{{ $upiUrl }}">Try UPI App</a>
                 </div>
-                <span style="font-size:12px">UPI ID: <b>{{ $site['upi_id'] }}</b></span>
+                <span style="font-size:12px">UPI ID: <b>{{ $site['upi_id'] }}</b> (JAYMAL BAKULBHAI PATEL)</span>
             @endif
         </div>
         @if ($upiParams)
             <script>
             (() => {
-                if (/android/i.test(navigator.userAgent)) {
-                    document.querySelectorAll('[data-phonepe-intent]').forEach((a) => {
-                        a.setAttribute('href', a.dataset.phonepeIntent);
-                    });
-                }
                 const copyBtn = document.getElementById('copy-upi');
                 copyBtn?.addEventListener('click', async () => {
                     try {
                         await navigator.clipboard.writeText(copyBtn.dataset.upi);
-                        copyBtn.textContent = 'Copied!';
+                        copyBtn.textContent = 'UPI ID Copied!';
                         setTimeout(() => { copyBtn.textContent = 'Copy UPI ID'; }, 1800);
                     } catch (e) {
                         prompt('Copy this UPI ID:', copyBtn.dataset.upi);
