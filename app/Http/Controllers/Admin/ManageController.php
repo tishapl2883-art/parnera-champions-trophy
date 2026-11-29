@@ -107,7 +107,9 @@ class ManageController extends Controller
             'team_id' => 'nullable|exists:teams,id',
             'sold_price' => 'nullable|integer|min:0',
             'fantasy_credits' => 'nullable|numeric|min:5|max:15',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+        unset($data['photo']);
 
         if ($player->auction_status === 'live') {
             return back()->withErrors('This player is in the auction right now. Finish that first.');
@@ -129,6 +131,10 @@ class ManageController extends Controller
             if ($data['sold_price'] > $team->purse - (int) $others->sum('sold_price')) {
                 return back()->withErrors('This price is more than the team has left.')->withInput();
             }
+        }
+        if ($request->hasFile('photo')) {
+            MediaStore::delete($player->photo, 'public');
+            $data['photo'] = MediaStore::put($request->file('photo'), 'players');
         }
         $data['auction_status'] = $teamId ? 'sold' : ($player->auction_status === 'unsold' ? 'unsold' : 'pending');
         $player->update($data);
