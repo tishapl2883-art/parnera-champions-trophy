@@ -143,7 +143,9 @@ class PublicController extends Controller
 
     public function media(string $path)
     {
-        $fallback = str_starts_with($path, 'players/') ? 'images/player.svg' : 'images/logo.svg';
+        $fallback = str_starts_with($path, 'players/') || str_starts_with($path, 'owners/')
+            ? 'images/player.svg'
+            : 'images/logo.svg';
 
         return MediaStore::response($path, 'public', $fallback);
     }

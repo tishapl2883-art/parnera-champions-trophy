@@ -226,11 +226,16 @@ class ManageController extends Controller
             'captain_name' => 'nullable|string|max:80',
             'purse' => ['required', 'integer', 'min:'.($team->exists ? $team->spent() : 0)],
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'owner_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
-        unset($data['logo']);
+        unset($data['logo'], $data['owner_photo']);
         if ($request->hasFile('logo')) {
             MediaStore::delete($team->logo);
             $data['logo'] = MediaStore::put($request->file('logo'), 'teams', 600);
+        }
+        if ($request->hasFile('owner_photo')) {
+            MediaStore::delete($team->owner_photo);
+            $data['owner_photo'] = MediaStore::put($request->file('owner_photo'), 'owners', 600);
         }
         $team->fill($data)->save();
 
@@ -244,6 +249,7 @@ class ManageController extends Controller
             return back()->withErrors('Remove this team\'s players and matches before deleting it.');
         }
         MediaStore::delete($team->logo);
+        MediaStore::delete($team->owner_photo);
         $team->delete();
 
         return back()->with('success', 'Team deleted.');

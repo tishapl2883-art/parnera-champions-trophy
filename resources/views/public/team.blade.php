@@ -3,7 +3,14 @@
 @section('content')
 <h1 class="title">{{ $team->name }}</h1>
 <div class="chips">
-    @if ($team->owner_name)<span>Owner: <b>{{ $team->owner_name }}</b></span>@endif
+    @if ($team->owner_name || $team->owner_photo)
+        <span style="display:inline-flex;align-items:center;gap:6px">
+            @if ($team->owner_photo)
+                <img src="{{ \App\Services\MediaStore::url($team->owner_photo, 'images/player.svg') }}" alt="{{ $team->owner_name ?: 'Owner' }}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)">
+            @endif
+            Owner: <b>{{ $team->owner_name ?: 'Team Owner' }}</b>
+        </span>
+    @endif
     @if ($team->captain_name)<span>Captain: <b>{{ $team->captain_name }}</b></span>@endif
     <span>Purse left: <b>{{ number_format($team->remaining()) }}</b></span>
 </div>

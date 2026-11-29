@@ -23,7 +23,7 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/matches/{fixture}', 'match')->name('match');
     Route::get('/matches/{fixture}/data', 'matchLive')->name('match.data');
     Route::get('/points-table', 'points')->name('points');
-    Route::get('/media/{path}', 'media')->where('path', '(players|teams|logo|qr)/[A-Za-z0-9._-]+')->name('media.show');
+    Route::get('/media/{path}', 'media')->where('path', '(players|teams|owners|logo|qr)/[A-Za-z0-9._-]+')->name('media.show');
     Route::get('/{page}', 'page')->whereIn('page', ['about', 'contact', 'terms', 'privacy', 'refunds'])->name('page');
 });
 

@@ -12,6 +12,7 @@
     <label>Captain<input name="captain_name" value="{{ old('captain_name', $editing?->captain_name) }}"></label>
     <label>Purse (points)<input type="number" name="purse" value="{{ old('purse', $editing?->purse ?? $site['team_purse']) }}" required></label>
     <label>Logo<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Owner photo<input type="file" name="owner_photo" accept="image/jpeg,image/png,image/webp"></label>
     <button class="btn gold full">Save Team</button>
 </form>
 @endif
@@ -43,7 +44,16 @@
                     <div class="p-card-name">{{ $t->name }}</div>
                     <div class="p-card-pill">{{ $t->short_name }} &middot; {{ $t->players_count }} {{ $t->players_count === 1 ? 'Player' : 'Players' }}</div>
                     <div class="p-card-rows">
-                        @if ($t->owner_name)<div class="p-card-row"><span>👤</span><span><b>Owner:</b> {{ $t->owner_name }}</span></div>@endif
+                        @if ($t->owner_name || $t->owner_photo)
+                            <div class="p-card-row">
+                                @if ($t->owner_photo)
+                                    <img src="{{ \App\Services\MediaStore::url($t->owner_photo, 'images/player.svg') }}" alt="{{ $t->owner_name ?: 'Owner' }}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0">
+                                @else
+                                    <span>👤</span>
+                                @endif
+                                <span><b>Owner:</b> {{ $t->owner_name ?: 'Added' }}</span>
+                            </div>
+                        @endif
                         @if ($t->captain_name)<div class="p-card-row"><span>🧢</span><span><b>Captain:</b> {{ $t->captain_name }}</span></div>@endif
                         <div class="p-card-row"><span>💰</span><span><b>Purse:</b> {{ number_format($t->purse) }} &middot; <b>Left:</b> {{ number_format($t->remaining()) }}</span></div>
                     </div>

@@ -162,4 +162,28 @@ class FantasyTest extends TestCase
         $admin = User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => bcrypt('secret123')]);
         $this->actingAs($admin)->get(route('admin.players.payment', $player))->assertOk();
     }
+
+    public function test_admin_can_upload_team_logo_and_owner_photo(): void
+    {
+        $admin = User::create(['name' => 'Admin', 'email' => 'owner-admin@test.local', 'password' => bcrypt('secret123')]);
+
+        $this->actingAs($admin)->post(route('admin.teams.save'), [
+            'name' => 'Parnera Kings',
+            'short_name' => 'PK',
+            'owner_name' => 'Jaymal Patel',
+            'captain_name' => 'Rajan',
+            'purse' => 100000,
+            'logo' => UploadedFile::fake()->create('logo.png', 40, 'image/png'),
+            'owner_photo' => UploadedFile::fake()->create('owner.jpg', 40, 'image/jpeg'),
+        ])->assertRedirect(route('admin.teams'));
+
+        $team = Team::where('name', 'Parnera Kings')->firstOrFail();
+        $this->assertNotNull($team->logo);
+        $this->assertNotNull($team->owner_photo);
+        $this->assertNotNull(MediaFile::where('path', $team->owner_photo)->first());
+
+        $this->get(route('media.show', ['path' => $team->owner_photo]))->assertOk();
+        $this->get(route('teams'))->assertOk()->assertSee('Jaymal Patel')->assertSee($team->owner_photo);
+        $this->get(route('team', $team))->assertOk()->assertSee($team->owner_photo);
+    }
 }
