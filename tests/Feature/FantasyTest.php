@@ -134,7 +134,9 @@ class FantasyTest extends TestCase
         Storage::fake('public');
         Storage::fake('local');
 
-        $this->get(route('register'))->assertOk()->assertDontSee('name="dob"', false);
+        $this->get(route('register'))->assertOk()
+            ->assertDontSee('name="dob"', false)
+            ->assertDontSee('name="payment_ref"', false);
 
         $this->post(route('register'), [
             'name' => 'Rajan Patel',
@@ -145,7 +147,6 @@ class FantasyTest extends TestCase
             'bowling_style' => 'Right Arm Medium',
             'tshirt_size' => 'L',
             'photo' => UploadedFile::fake()->create('photo.jpg', 50, 'image/jpeg'),
-            'payment_ref' => 'UPI1234567890',
             'payment_proof' => UploadedFile::fake()->create('pay.jpg', 50, 'image/jpeg'),
             'terms' => '1',
         ])->assertRedirect(route('register'))->assertSessionHas('success');

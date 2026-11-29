@@ -44,8 +44,7 @@
                 <span style="font-size:12px">UPI ID: <b>{{ $site['upi_id'] }}</b> (JAYMAL BAKULBHAI PATEL)</span>
             @endif
         </div>
-        <label>UPI transaction ID *<input name="payment_ref" value="{{ old('payment_ref') }}" maxlength="60" required></label>
-        <label>Payment screenshot *<input type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required></label>
+        <label class="full">Payment screenshot *<input type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required></label>
     @endif
     <label class="full check"><input type="checkbox" name="terms" value="1" required><span>I accept the <a href="{{ route('page', 'terms') }}" target="_blank">terms and conditions</a>.</span></label>
     <button class="btn gold full">Submit Registration</button>

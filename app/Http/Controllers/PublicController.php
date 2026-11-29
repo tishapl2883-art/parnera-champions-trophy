@@ -48,7 +48,6 @@ class PublicController extends Controller
             'jersey_name' => 'nullable|string|max:20',
             'jersey_number' => 'nullable|integer|min:0|max:999',
             'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
-            'payment_ref' => [$paid ? 'required' : 'nullable', 'string', 'max:60'],
             'payment_proof' => [$paid ? 'required' : 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'terms' => 'accepted',
         ], [
