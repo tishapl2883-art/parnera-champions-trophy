@@ -25,7 +25,7 @@
         <div class="full pay" style="text-align:center">
             <strong style="font-size:17px">Registration fee: &#8377;{{ $site['registration_fee'] }}</strong>
             @if (! empty($site['payment_qr']))
-                @php $qrSrc = str_starts_with($site['payment_qr'], 'images/') ? asset($site['payment_qr']) : asset('storage/'.$site['payment_qr']); @endphp
+                @php $qrSrc = \App\Services\MediaStore::url($site['payment_qr'], 'images/payment-qr.jpg'); @endphp
                 <div style="margin:10px auto">
                     <a href="{{ $qrSrc }}" download="parnera-phonepe-qr.jpg" title="Tap to save QR code" style="display:inline-block">
                         <img src="{{ $qrSrc }}" alt="PhonePe Payment QR Code" style="width:240px;max-width:100%;border-radius:12px;border:2px solid var(--gold);background:#fff;cursor:pointer">

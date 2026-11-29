@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\Team;
 use App\Services\AuctionRules;
 use App\Services\MatchService;
+use App\Services\MediaStore;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -56,9 +57,11 @@ class PublicController extends Controller
         ]);
         unset($data['terms']);
 
-        $data['photo'] = $request->file('photo')->store('players', 'public');
-        // Payment screenshots stay on the private disk; only the admin can open them.
-        $data['payment_proof'] = $request->file('payment_proof')?->store('payments', 'local');
+        $data['photo'] = MediaStore::put($request->file('photo'), 'players');
+        // Payment screenshots stay private in DB; only the admin route serves them.
+        $data['payment_proof'] = $request->hasFile('payment_proof')
+            ? MediaStore::put($request->file('payment_proof'), 'payments', 1200)
+            : null;
 
         $player = Player::create($data);
 
@@ -136,6 +139,13 @@ class PublicController extends Controller
     public function page(string $page)
     {
         return view('public.page', compact('page'));
+    }
+
+    public function media(string $path)
+    {
+        $fallback = str_starts_with($path, 'players/') ? 'images/player.svg' : 'images/logo.svg';
+
+        return MediaStore::response($path, 'public', $fallback);
     }
 
     private function auctionData(): array

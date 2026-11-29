@@ -12,7 +12,7 @@
     }
 @endphp
 <section class="hero">
-    <img src="{{ ! empty($site['logo']) ? asset('storage/'.$site['logo']) : asset('images/logo.svg') }}" alt="">
+    <img src="{{ \App\Services\MediaStore::url($site['logo'] ?? null, 'images/logo.svg') }}" alt="">
     <p class="kicker">{{ $site['tagline'] }}</p>
     <h1>{{ $site['title'] }}</h1>
     <p>Organised by <strong>{{ $site['organizer'] }}</strong></p>

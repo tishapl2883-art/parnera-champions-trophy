@@ -6,8 +6,10 @@ use App\Models\Ball;
 use App\Models\FantasyEntry;
 use App\Models\Fixture;
 use App\Models\Inning;
+use App\Models\MediaFile;
 use App\Models\Player;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -149,5 +151,15 @@ class FantasyTest extends TestCase
         ])->assertRedirect(route('register'))->assertSessionHas('success');
 
         $this->assertDatabaseHas('players', ['name' => 'Rajan Patel', 'dob' => null]);
+
+        $player = Player::where('name', 'Rajan Patel')->firstOrFail();
+        $this->assertNotNull(MediaFile::where('path', $player->photo)->first());
+        $this->assertNotNull(MediaFile::where('path', $player->payment_proof)->first());
+
+        $this->get(route('media.show', ['path' => $player->photo]))->assertOk();
+        $this->get('/media/'.$player->payment_proof)->assertNotFound();
+
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin@test.local', 'password' => bcrypt('secret123')]);
+        $this->actingAs($admin)->get(route('admin.players.payment', $player))->assertOk();
     }
 }

@@ -7,7 +7,7 @@
         <div class="p-card">
             <div class="p-card-top">
                 @if ($t->logo)
-                    <img class="logo" src="{{ asset('storage/'.$t->logo) }}" alt="{{ $t->name }}" loading="lazy">
+                    <img class="logo" src="{{ \App\Services\MediaStore::url($t->logo, 'images/logo.svg') }}" alt="{{ $t->name }}" loading="lazy">
                 @else
                     <div class="p-card-initials">{{ $t->short_name }}</div>
                 @endif

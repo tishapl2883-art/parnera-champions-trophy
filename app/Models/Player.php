@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaStore;
 use Illuminate\Database\Eloquent\Model;
 
 class Player extends Model
@@ -33,7 +34,7 @@ class Player extends Model
 
     public function photoUrl(): string
     {
-        return $this->photo ? asset('storage/'.$this->photo) : asset('images/player.svg');
+        return MediaStore::url($this->photo, 'images/player.svg');
     }
 
     public function roleCode(): string

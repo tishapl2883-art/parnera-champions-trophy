@@ -1,5 +1,5 @@
 @php
-    $logo = ! empty($site['logo']) ? asset('storage/'.$site['logo']) : asset('images/logo.svg');
+    $logo = \App\Services\MediaStore::url($site['logo'] ?? null, 'images/logo.svg');
     $isAdmin = request()->routeIs('admin.*');
     $nav = $isAdmin
         ? ['admin.dashboard' => 'Dashboard', 'admin.players' => 'Players', 'admin.teams' => 'Teams', 'admin.auction' => 'Auction', 'admin.matches' => 'Matches & Score', 'admin.settings' => 'Settings', 'home' => 'View Website']

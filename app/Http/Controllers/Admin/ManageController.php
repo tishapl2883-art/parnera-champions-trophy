@@ -8,8 +8,8 @@ use App\Models\Fixture;
 use App\Models\Player;
 use App\Models\Setting;
 use App\Models\Team;
+use App\Services\MediaStore;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ManageController extends Controller
@@ -57,10 +57,15 @@ class ManageController extends Controller
         ]);
         unset($data['logo'], $data['payment_qr']);
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('logo', 'public');
+            MediaStore::delete(Setting::get('logo'));
+            $data['logo'] = MediaStore::put($request->file('logo'), 'logo', 600);
         }
         if ($request->hasFile('payment_qr')) {
-            $data['payment_qr'] = $request->file('payment_qr')->store('qr', 'public');
+            $oldQr = Setting::get('payment_qr');
+            if ($oldQr && ! str_starts_with($oldQr, 'images/')) {
+                MediaStore::delete($oldQr);
+            }
+            $data['payment_qr'] = MediaStore::put($request->file('payment_qr'), 'qr', 900);
         }
         foreach ($data as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => (string) $value]);
@@ -148,10 +153,10 @@ class ManageController extends Controller
             return back()->withErrors('This player is in the auction or has match records and cannot be deleted.');
         }
         if ($player->photo) {
-            Storage::disk('public')->delete($player->photo);
+            MediaStore::delete($player->photo, 'public');
         }
         if ($player->payment_proof) {
-            Storage::disk('local')->delete($player->payment_proof);
+            MediaStore::delete($player->payment_proof, 'local');
         }
         $player->delete();
 
@@ -160,9 +165,9 @@ class ManageController extends Controller
 
     public function paymentProof(Player $player)
     {
-        abort_unless($player->payment_proof && Storage::disk('local')->exists($player->payment_proof), 404);
+        abort_unless((bool) $player->payment_proof, 404);
 
-        return Storage::disk('local')->response($player->payment_proof);
+        return MediaStore::response($player->payment_proof, 'local');
     }
 
     public function exportPlayers()
@@ -218,7 +223,8 @@ class ManageController extends Controller
         ]);
         unset($data['logo']);
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('teams', 'public');
+            MediaStore::delete($team->logo);
+            $data['logo'] = MediaStore::put($request->file('logo'), 'teams', 600);
         }
         $team->fill($data)->save();
 
@@ -231,6 +237,7 @@ class ManageController extends Controller
         if ($inMatch || $team->players()->exists()) {
             return back()->withErrors('Remove this team\'s players and matches before deleting it.');
         }
+        MediaStore::delete($team->logo);
         $team->delete();
 
         return back()->with('success', 'Team deleted.');
